@@ -1,12 +1,16 @@
 use reqwest::{Error, StatusCode};
 use reqwest::blocking::{Client, Response};
 use scraper::{Html, Selector};
+use secrecy::{ExposeSecret, SecretBox, SecretString};
 use serde_json::json;
 use std::thread;
 use std::time::Duration;
 
 pub fn run_scraper() -> () {
     // 00 - Configuration
+    dotenvy::dotenv().ok();
+    let discord_webhool_url: SecretBox<str> = SecretString::from(std::env::var("DISCORD_WEBHOOK_URL").expect("DISCORD_WEBHOOK_URL variable missing"));
+    let discord_user_id: SecretBox<str> = SecretString::from(std::env::var("DISCORD_USER_ID").expect("DISCORD_USER_ID variable missing"));
     let url: &str = "https://http.cat/status/200";
     let css_selection_compared: &str = "section";
 
@@ -46,7 +50,7 @@ pub fn run_scraper() -> () {
         if previous_html_selection != current_html_selection {
             println!("Page changes from : {:#?}", previous_html_selection);
             println!("To : {:#?}", current_html_selection);
-            let result_notif: Result<(), Error> = send_discord_notification(&http_client, "https://discord.com/api/webhooks/1543303887958839466/E2i3HYSdD54KW4lv6UTG5GLwsxJV71B9_aAt5TSdBXlQSN2hpV0qvUSQadPbSGMx2CQT", "<@373388769648312321> Test from Notif");
+            let result_notif: Result<(), Error> = send_discord_notification(&http_client, discord_webhool_url.expose_secret(), " Test from Notif");
             println!("Envoie de le notif : {:#?}", result_notif);
             break;
         } else {
